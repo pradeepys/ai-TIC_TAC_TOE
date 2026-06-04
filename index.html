@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Grid - Premium Tic Tac Toe</title>
+    <meta name="description" content="Experience a stunning, futuristic glassmorphic Tic Tac Toe game featuring synthesized retro sound effects, a smart minimax AI, and canvas celebrations.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Syncopate:wght@700&display=swap" rel="stylesheet">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Background Canvas for Confetti and Ambient Particles -->
+    <canvas id="effects-canvas"></canvas>
+
+    <div class="app-container">
+        <header>
+            <h1 class="logo glow-title">NEON GRID</h1>
+            <p class="subtitle">A Cinematic Tic-Tac-Toe Experience</p>
+        </header>
+
+        <main class="game-wrapper">
+            <!-- Settings Panel -->
+            <section class="glass-panel settings-panel" aria-label="Game Settings">
+                <div class="setting-group">
+                    <label for="mode-select">Game Mode</label>
+                    <div class="custom-select-wrapper">
+                        <select id="mode-select">
+                            <option value="pvp">vs Friend (Local)</option>
+                            <option value="ai">vs Neural Link (AI)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="setting-group" id="difficulty-group" style="display: none;">
+                    <label for="difficulty-select">AI Logic</label>
+                    <div class="custom-select-wrapper">
+                        <select id="difficulty-select">
+                            <option value="easy">Easy (Unstable)</option>
+                            <option value="medium">Medium (Adaptive)</option>
+                            <option value="impossible" selected>Impossible (Unbeatable)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="setting-actions">
+                    <button id="sound-toggle" class="icon-btn" aria-label="Toggle Sound" title="Toggle Sound">
+                        <!-- Sound ON icon -->
+                        <svg id="sound-on-icon" class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        <!-- Sound OFF icon (hidden by default) -->
+                        <svg id="sound-off-icon" class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <line x1="23" y1="9" x2="17" y2="15"></line>
+                            <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Scoreboard -->
+            <section class="glass-panel scoreboard" aria-label="Scoreboard">
+                <div class="score-card player-x active" id="score-card-x">
+                    <div class="score-label">PLAYER X</div>
+                    <div class="score-value" id="score-x">0</div>
+                    <div class="turn-indicator">YOUR TURN</div>
+                </div>
+                <div class="score-card tie" id="score-card-tie">
+                    <div class="score-label">TIES</div>
+                    <div class="score-value" id="score-ties">0</div>
+                </div>
+                <div class="score-card player-o" id="score-card-o">
+                    <div class="score-label" id="player-o-label">PLAYER O</div>
+                    <div class="score-value" id="score-o">0</div>
+                    <div class="turn-indicator" id="player-o-turn-indicator">O's TURN</div>
+                </div>
+            </section>
+
+            <!-- Game Board Container -->
+            <div class="board-container">
+                <div class="board" id="game-board" role="grid" aria-label="Tic Tac Toe Grid">
+                    <button class="cell" data-index="0" role="gridcell" aria-label="Cell 1, Empty"></button>
+                    <button class="cell" data-index="1" role="gridcell" aria-label="Cell 2, Empty"></button>
+                    <button class="cell" data-index="2" role="gridcell" aria-label="Cell 3, Empty"></button>
+                    <button class="cell" data-index="3" role="gridcell" aria-label="Cell 4, Empty"></button>
+                    <button class="cell" data-index="4" role="gridcell" aria-label="Cell 5, Empty"></button>
+                    <button class="cell" data-index="5" role="gridcell" aria-label="Cell 6, Empty"></button>
+                    <button class="cell" data-index="6" role="gridcell" aria-label="Cell 7, Empty"></button>
+                    <button class="cell" data-index="7" role="gridcell" aria-label="Cell 8, Empty"></button>
+                    <button class="cell" data-index="8" role="gridcell" aria-label="Cell 9, Empty"></button>
+
+                    <!-- Winning Line Overlay SVG -->
+                    <svg class="winning-line-svg" viewBox="0 0 300 300" pointer-events="none">
+                        <line id="winning-line" x1="0" y1="0" x2="0" y2="0" stroke-linecap="round" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Game Over Status Banner -->
+            <div class="status-banner" id="status-banner">
+                <span class="status-text" id="status-text">PLAYER X's TURN</span>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="controls-wrapper">
+                <button id="reset-board-btn" class="glow-btn flex-btn">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                    </svg>
+                    Clear Board
+                </button>
+                <button id="reset-game-btn" class="glow-btn outline flex-btn">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                        <path d="M16 3h5v5"></path>
+                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                        <path d="M8 21H3v-5"></path>
+                    </svg>
+                    Full Reset
+                </button>
+            </div>
+        </main>
+
+        <footer>
+            <p>Crafted with premium HTML5, CSS3, & JS</p>
+        </footer>
+    </div>
+
+    <!-- Script -->
+    <script src="script.js"></script>
+</body>
+</html>
